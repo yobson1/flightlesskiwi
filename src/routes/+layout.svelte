@@ -306,7 +306,7 @@
 
 				<a href="/status" class="text-sm transition-colors hover:text-foreground">Status</a>
 
-				<a href="/help" class="text-sm transition-colors hover:text-foreground">About</a>
+				<a href="/about" class="text-sm transition-colors hover:text-foreground">About</a>
 
 				<a
 					href="https://github.com/yobson1/flightlesskiwi"

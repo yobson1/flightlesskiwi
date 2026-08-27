@@ -142,7 +142,7 @@
 			{intro}
 			Before recording,
 			<a
-				href="/help#configure-your-tool"
+				href="/about#configure-your-tool"
 				class="font-medium text-foreground underline underline-offset-4"
 			>
 				check the recommended capture settings
