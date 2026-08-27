@@ -134,6 +134,27 @@
 		</div>
 	</section>
 
+	<section class="space-y-4" aria-labelledby="recommendations-heading">
+		<div>
+			<h2 id="recommendations-heading" class="text-2xl font-semibold tracking-tight">
+				Recommendations
+			</h2>
+			<p class="mt-1 text-muted-foreground">For the best results</p>
+		</div>
+
+		<ul class="list-disc space-y-2 pl-5 text-muted-foreground marker:text-foreground">
+			<li>
+				Uploaded file names are used as run names in charts, so give each file a relevant name
+				before uploading it.
+			</li>
+			<li>
+				Automated in-game benchmarks often produce consistent frame-time spikes as they start and
+				finish. Check the CSV for these patterns and trim the startup and shutdown data before
+				uploading so the charts reflect only the benchmark run.
+			</li>
+		</ul>
+	</section>
+
 	<section class="space-y-4" aria-labelledby="upload-heading">
 		<div>
 			<h2 id="upload-heading" class="text-2xl font-semibold tracking-tight">Upload your result</h2>
