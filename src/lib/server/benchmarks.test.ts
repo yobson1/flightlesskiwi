@@ -6,6 +6,7 @@ const testDatabase = await createTestDatabase();
 const testDb = testDatabase.db;
 
 mock.module('#lib/server/db/index.js', () => ({ db: testDb }));
+mock.module('#lib/server/benchmark-files.js', () => ({ readBenchmarkFilePrefix: async () => '' }));
 
 const {
 	PUBLIC_BENCHMARK_PAGE_SIZE,

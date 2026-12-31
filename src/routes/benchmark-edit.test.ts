@@ -145,8 +145,8 @@ describe('benchmark edit action', () => {
 			title: '  Updated title  ',
 			description: '  Updated notes  '
 		});
-		// Bun represents an untouched multipart file input as a File with an undefined name.
-		form.append('files', new File([], undefined as never));
+		// The browser submits an untouched multipart file input with an empty filename.
+		form.append('files', new File([], ''));
 
 		await expectRedirect(
 			() => actions.default!(createActionEvent('benchmark', authenticatedLocals('owner'), form)),
@@ -174,7 +174,7 @@ describe('benchmark edit action', () => {
 			{ id: 'bbbbbbbb', originalName: 'keep.csv', size: 20 }
 		]);
 		const form = validForm();
-		form.append('files', new File([], undefined as never));
+		form.append('files', new File([], ''));
 		form.append('removed_file_ids', 'aaaaaaaa');
 		form.append('files', new File(['valid benchmark contents'], 'replacement.csv'));
 

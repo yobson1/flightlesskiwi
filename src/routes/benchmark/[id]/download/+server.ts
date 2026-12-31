@@ -53,18 +53,13 @@ export const GET: RequestHandler = async ({ params }) => {
 		nameCounts.set(originalName, (nameCounts.get(originalName) ?? 0) + 1);
 	}
 
-	const entries = await Promise.all(
-		storedFiles.map(async ({ originalName, contents }, index) => ({
-			name: nameCounts.get(originalName) === 1 ? originalName : `${index + 1}/${originalName}`,
-			data: Buffer.from(await contents.arrayBuffer())
-		}))
+	const entries = storedFiles.map(
+		({ originalName, contents }, index): [string, Bun.ArchiveEntryInit] => [
+			nameCounts.get(originalName) === 1 ? originalName : `${index + 1}/${originalName}`,
+			{ data: contents, mode: 0o644 }
+		]
 	);
-	const archive = new Bun.Archive(
-		Object.fromEntries(entries.map(({ name, data }) => [name, data])),
-		{
-			compress: 'gzip'
-		}
-	);
+	const archive = new Bun.Archive(Object.fromEntries(entries), { compress: 'gzip' });
 	const archiveName = `benchmark-${benchmark.id}.tar.gz`;
 
 	return new Response(await archive.blob(), {
