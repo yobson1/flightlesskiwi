@@ -6,7 +6,7 @@ import {
 	SMTP_SECURE,
 	SMTP_USER
 } from '$app/env/private';
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
 import {
 	EMAIL_CODE_SEND_INTERVAL_SECONDS,
 	EMAIL_CODE_SEND_WINDOW_MAX,
@@ -16,7 +16,7 @@ import { ExpiringMultiWindowTokenBucket } from '#lib/server/auth/rate-limit.js';
 
 export const EMAIL_CODE_TTL_MS = 10 * 60 * 1000;
 
-let transporter: nodemailer.Transporter | null = null;
+let transporter: Transporter | null = null;
 
 const codeEmailSendBucket = new ExpiringMultiWindowTokenBucket<string>('code-email-send', [
 	{ max: 1, expiresInSeconds: EMAIL_CODE_SEND_INTERVAL_SECONDS },
@@ -42,7 +42,7 @@ export function consumeCodeEmailSendRateLimit(email: string): boolean {
 	return codeEmailSendBucket.consume(normalizeRecipient(email), 1);
 }
 
-function getTransporter(): nodemailer.Transporter {
+function getTransporter(): Transporter {
 	if (!SMTP_HOST || !SMTP_FROM) {
 		throw new Error('SMTP_HOST and SMTP_FROM must be configured');
 	}
