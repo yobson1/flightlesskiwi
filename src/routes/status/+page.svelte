@@ -18,11 +18,6 @@
 	const scheduleDescription = $derived(
 		formatSchedule(data.importStatus.schedule, data.importStatus.timeZone)
 	);
-	const progressPercent = $derived(
-		activeImport?.totalGames
-			? Math.min(100, (activeImport.importedGames / activeImport.totalGames) * 100)
-			: 0
-	);
 
 	onMount(() => {
 		const refresh = async () => {
@@ -164,36 +159,39 @@
 					<Card.Action><Badge>In progress</Badge></Card.Action>
 				</Card.Header>
 				<Card.Content class="space-y-5">
-					{#if activeImport.totalGames !== null}
-						<div class="space-y-2">
-							<div class="flex items-center justify-between text-sm">
-								<span>{activeImport.importedGames.toLocaleString('en-GB')} imported</span>
+					{const total = $derived(activeImport.estimatedTotalGames)}
+					<div class="space-y-2 text-sm">
+						<div class="flex flex-wrap justify-between gap-2">
+							<span>{activeImport.importedGames.toLocaleString('en-GB')} games imported</span>
+							{#if total !== null}
 								<span class="text-muted-foreground">
-									{activeImport.pendingGames?.toLocaleString('en-GB') ?? 0} pending
+									{Math.max(0, total - activeImport.importedGames).toLocaleString('en-GB')}
+									estimated remaining
 								</span>
-							</div>
-							<div
-								class="h-2 overflow-hidden rounded-full bg-muted"
-								role="progressbar"
-								aria-label="IGDB import progress"
-								aria-valuemin="0"
-								aria-valuemax={activeImport.totalGames}
-								aria-valuenow={activeImport.importedGames}
-							>
-								<div
-									class="h-full rounded-full bg-primary transition-[width]"
-									style:width={`${progressPercent}%`}
-								></div>
-							</div>
-							<p class="text-right text-xs text-muted-foreground">
-								{activeImport.totalGames.toLocaleString('en-GB')} total games
-							</p>
+							{/if}
 						</div>
-					{:else}
-						<p class="text-muted-foreground">
-							Preparing the import and checking how many games have changed.
-						</p>
-					{/if}
+						{#if total !== null}
+							{#if total > 0}
+								{const completed = $derived(Math.min(activeImport.importedGames, total))}
+								<div
+									class="h-2 overflow-hidden rounded-full bg-muted"
+									role="progressbar"
+									aria-label="Estimated IGDB import progress"
+									aria-valuemin="0"
+									aria-valuemax={total}
+									aria-valuenow={completed}
+								>
+									<div
+										class="h-full rounded-full bg-primary transition-[width]"
+										style:width={(completed / total) * 100 + '%'}
+									></div>
+								</div>
+							{/if}
+							<p class="text-right text-xs text-muted-foreground">
+								{total.toLocaleString('en-GB')} estimated total
+							</p>
+						{/if}
+					</div>
 
 					{#if activeImport.syncThrough}
 						<dl class="grid gap-3 border-t pt-4 text-sm sm:grid-cols-2">

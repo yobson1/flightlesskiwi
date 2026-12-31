@@ -32,13 +32,14 @@ import { inArray, sql } from 'drizzle-orm';
 import * as v from 'valibot';
 
 const IGDB_FIELDS =
-	'name, first_release_date, parent_game, version_parent, cover.image_id, external_games.external_game_source, external_games.url, websites.url, websites.type, involved_companies.developer, involved_companies.publisher, involved_companies.company.name, involved_companies.company.websites.url, game_engines.name, game_engines.url, alternative_names.name';
+	'id, name, first_release_date, parent_game, version_parent, cover.image_id, external_games.external_game_source, external_games.url, websites.url, websites.type, involved_companies.developer, involved_companies.publisher, involved_companies.company.name, involved_companies.company.websites.url, game_engines.name, game_engines.url, alternative_names.name';
 const IGDB_PAGE_SIZE = 500;
-const IGDB_REQUESTS_PER_BATCH = 4;
-const IGDB_REQUEST_INTERVAL_MS = 1000;
+const IGDB_REQUEST_SPACING_MS = 250;
+const INITIAL_RETRY_DELAY_MS = 1000;
 const MAX_REQUEST_ATTEMPTS = 4;
 const DB_WRITE_BATCH_SIZE = 200;
 const httpErrorSchema = v.object({ response: v.object({ status: v.number() }) });
+const gameCountSchema = v.object({ count: v.pipe(v.number(), v.safeInteger(), v.minValue(0)) });
 
 interface IgdbImportSchedulerState {
 	nextImportAt: string | null;
@@ -53,6 +54,7 @@ declare global {
 const importTimeZone = IGDB_IMPORT_TIME_ZONE ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
 const importCronOptions = { tz: importTimeZone };
 let importScheduler: Bun.CronJob | undefined;
+let nextIgdbRequestAt = 0;
 
 const SOURCE_TO_STORE = new Map<number, number>([
 	[GameSource.steam, STORES.STEAM.id],
@@ -485,46 +487,6 @@ function syncGameRelationships(relationships: GameRelationship[]) {
 	return resolvedRelationships.length;
 }
 
-class IgdbRateLimiter {
-	private requestStarts: number[] = [];
-	private queue = Promise.resolve();
-
-	async run<T>(request: () => Promise<T>) {
-		const previous = this.queue;
-		let release!: () => void;
-		this.queue = new Promise<void>((resolve) => {
-			release = resolve;
-		});
-
-		await previous;
-
-		try {
-			let now = Date.now();
-			this.requestStarts = this.requestStarts.filter(
-				(startedAt) => now - startedAt < IGDB_REQUEST_INTERVAL_MS
-			);
-
-			if (this.requestStarts.length >= IGDB_REQUESTS_PER_BATCH) {
-				const oldestRequestStart = this.requestStarts[0];
-				if (oldestRequestStart === undefined) {
-					throw new Error('IGDB rate limiter queue is unexpectedly empty');
-				}
-				await sleep(IGDB_REQUEST_INTERVAL_MS - (now - oldestRequestStart));
-				now = Date.now();
-				this.requestStarts = this.requestStarts.filter(
-					(startedAt) => now - startedAt < IGDB_REQUEST_INTERVAL_MS
-				);
-			}
-
-			this.requestStarts.push(Date.now());
-		} finally {
-			release();
-		}
-
-		return request();
-	}
-}
-
 function parseHttpStatus(cause: unknown): number | undefined {
 	const result = v.safeParse(httpErrorSchema, cause);
 	return result.success ? result.output.response.status : undefined;
@@ -542,20 +504,16 @@ function shouldRetry(cause: unknown) {
 	);
 }
 
-async function requestWithRetry<T>(
-	rateLimiter: IgdbRateLimiter,
-	description: string,
-	request: () => Promise<T>
-) {
+async function requestWithRetry<T>(description: string, request: () => Promise<T>) {
 	for (let attempt = 1; attempt <= MAX_REQUEST_ATTEMPTS; attempt++) {
 		try {
-			return await rateLimiter.run(request);
+			return await request();
 		} catch (cause) {
 			if (attempt === MAX_REQUEST_ATTEMPTS || !shouldRetry(cause)) throw cause;
 
 			const status = parseHttpStatus(cause);
 			if (status === 401) invalidateIgdbAccessToken();
-			const retryDelay = IGDB_REQUEST_INTERVAL_MS * 2 ** (attempt - 1);
+			const retryDelay = INITIAL_RETRY_DELAY_MS * 2 ** (attempt - 1);
 			warn(`${description} failed${status ? ` (${status})` : ''}; retrying in ${retryDelay}ms`);
 			await sleep(retryDelay);
 		}
@@ -564,49 +522,51 @@ async function requestWithRetry<T>(
 	throw new Error(`${description} failed`);
 }
 
-async function fetchGames(
-	rateLimiter: IgdbRateLimiter,
-	filter: string,
-	offset: number,
-	totalGames: number
-) {
-	const remainingGames = totalGames - offset;
-	const requestCount = Math.min(
-		IGDB_REQUESTS_PER_BATCH,
-		Math.ceil(remainingGames / IGDB_PAGE_SIZE)
-	);
+async function getRateLimitedIgdbClient(query?: string) {
+	const client = await igdb(query);
+	const waitMs = Math.ceil(nextIgdbRequestAt - performance.now());
+	if (waitMs > 0) await sleep(waitMs);
+	nextIgdbRequestAt = performance.now() + IGDB_REQUEST_SPACING_MS;
+	return client;
+}
 
-	const responses = await Promise.all(
-		Array.from({ length: requestCount }, async (_, index) => {
-			const pageOffset = offset + index * IGDB_PAGE_SIZE;
-			const pageSize = Math.min(IGDB_PAGE_SIZE, totalGames - pageOffset);
+async function fetchEstimatedGameCount(filter: string) {
+	try {
+		const client = await getRateLimitedIgdbClient(`where ${filter};`);
+		const response = await client.request('/games/count');
+		return v.parse(gameCountSchema, response.data).count;
+	} catch (cause) {
+		const status = parseHttpStatus(cause);
+		if (status === 401) invalidateIgdbAccessToken();
+		warn(`Could not estimate the number of updated IGDB games${status ? ` (${status})` : ''}`);
+		return null;
+	}
+}
 
-			return requestWithRetry(
-				rateLimiter,
-				`IGDB games request at offset ${pageOffset}`,
-				async () => {
-					const response = await (
-						await igdb()
-					)
-						.fields(IGDB_FIELDS)
-						.limit(pageSize)
-						.offset(pageOffset)
-						.sort('id', 'asc')
-						.where(filter)
-						.request('/games');
+async function fetchGames(filter: string, afterGameId: number) {
+	return requestWithRetry(`IGDB games request after ID ${afterGameId}`, async () => {
+		const client = await getRateLimitedIgdbClient();
+		const response = await client
+			.fields(IGDB_FIELDS)
+			.limit(IGDB_PAGE_SIZE)
+			.sort('id', 'asc')
+			.where(`${filter} & id > ${afterGameId}`)
+			.request('/games');
 
-					const result = v.safeParse(igdbGamesSchema, response.data);
-					if (!result.success) {
-						throw new Error(`IGDB returned an invalid response at offset ${pageOffset}`);
-					}
-
-					return result.output;
-				}
-			);
-		})
-	);
-
-	return responses.flat();
+		const result = v.safeParse(igdbGamesSchema, response.data);
+		if (!result.success) {
+			throw new Error(`IGDB returned an invalid response after game ID ${afterGameId}`);
+		}
+		if (
+			!result.output.every(
+				({ id }, index, games) =>
+					Number.isSafeInteger(id) && id > (games[index - 1]?.id ?? afterGameId)
+			)
+		) {
+			throw new Error(`IGDB returned games out of cursor order after game ID ${afterGameId}`);
+		}
+		return result.output;
+	});
 }
 
 async function igdbSync(
@@ -623,47 +583,30 @@ async function igdbSync(
 	if (syncUpperBound <= lastSyncTimestamp) return;
 
 	const filter = `updated_at > ${lastSyncTimestamp} & updated_at <= ${syncUpperBound}`;
-	const rateLimiter = new IgdbRateLimiter();
 	const startedAt = Date.now();
 
 	info(
 		`Syncing games updated between ${new Date(lastSyncTimestamp * 1000).toISOString()} and ${new Date(syncUpperBound * 1000).toISOString()}`
 	);
 
-	const countResponse = await requestWithRetry(rateLimiter, 'IGDB game count request', async () =>
-		(await igdb(`where ${filter};`)).request('/games/count')
-	);
-	const totalGames = Number(countResponse.data.count);
-
-	if (!Number.isSafeInteger(totalGames) || totalGames < 0) {
-		throw new Error(`IGDB returned an invalid game count: ${countResponse.data.count}`);
-	}
-
-	info(`Found ${totalGames} games to sync`);
-
-	progress.phase = 'importing';
-	progress.totalGames = totalGames;
-	progress.pendingGames = totalGames;
-	let importedGames = 0;
+	progress.estimatedTotalGames = await fetchEstimatedGameCount(filter);
+	let lastGameId = 0;
 	let benchmarkSearchReady = true;
 	const relationships = new Map<number, GameRelationship>();
 
-	while (importedGames < totalGames) {
-		const games = await fetchGames(rateLimiter, filter, importedGames, totalGames);
-		const expectedGames = Math.min(
-			IGDB_PAGE_SIZE * IGDB_REQUESTS_PER_BATCH,
-			totalGames - importedGames
-		);
+	while (true) {
+		const games = await fetchGames(filter, lastGameId);
+		const lastGame = games.at(-1);
+		// A short page can still advance the cursor. Only an empty page ends the scan.
+		if (!lastGame) break;
 
-		const reachedEndOfResults = games.length < expectedGames;
-
+		progress.phase = 'importing';
 		for (const relationship of syncGames(games)) {
 			relationships.set(relationship.id, relationship);
 		}
-		importedGames += games.length;
-		progress.importedGames = importedGames;
-		progress.pendingGames = Math.max(totalGames - importedGames, 0);
-		info(`Imported ${importedGames}/${totalGames} games`);
+		lastGameId = lastGame.id;
+		progress.importedGames += games.length;
+		info(`Imported ${progress.importedGames} games`);
 
 		if (gameSearchReady) {
 			try {
@@ -687,13 +630,6 @@ async function igdbSync(
 				);
 			}
 		}
-
-		if (reachedEndOfResults) {
-			warn(
-				`IGDB returned ${games.length} games at offset ${importedGames - games.length}; expected ${expectedGames}. Treating the short page as the end of the result set`
-			);
-			break;
-		}
 	}
 
 	progress.phase = 'finalizing';
@@ -712,7 +648,7 @@ async function igdbSync(
 
 	setLastSyncTime(syncUpperBound);
 	info(
-		`IGDB sync complete: ${importedGames} games in ${((Date.now() - startedAt) / 1000).toFixed(1)}s`
+		`IGDB sync complete: ${progress.importedGames} games in ${((Date.now() - startedAt) / 1000).toFixed(1)}s`
 	);
 }
 
@@ -779,8 +715,7 @@ export function startIgdbSync() {
 		syncThrough: null,
 		phase: 'preparing',
 		importedGames: 0,
-		totalGames: null,
-		pendingGames: null
+		estimatedTotalGames: null
 	};
 	state.activeImport = progress;
 

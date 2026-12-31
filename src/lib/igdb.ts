@@ -8,8 +8,7 @@ export interface IgdbImportProgress {
 	syncThrough: string | null;
 	phase: IgdbImportPhase;
 	importedGames: number;
-	totalGames: number | null;
-	pendingGames: number | null;
+	estimatedTotalGames: number | null;
 }
 
 export interface IgdbImportFailure {
