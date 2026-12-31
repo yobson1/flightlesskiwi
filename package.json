@@ -9,7 +9,7 @@
 	"private": true,
 	"version": "1.6.0",
 	"engines": {
-		"bun": "1.4.x"
+		"bun": "1.5.x"
 	},
 	"type": "module",
 	"scripts": {
@@ -17,7 +17,7 @@
 		"dev:app": "bun --bun vite dev",
 		"dev:search": "meilisearch",
 		"build": "bun --bun vite build",
-		"build:binary": "bun run build && cp -R drizzle build/drizzle && cd build && bun build --compile ../scripts/compile-entry.ts --asset ./client --asset ./drizzle --outfile ../flightlesskiwi",
+		"build:binary": "bun run build && cd build && bun compile ../scripts/compile-entry.ts --asset ./client --asset ../drizzle --compile-autoload-dotenv --compile-autoload-bunfig --outfile ../flightlesskiwi",
 		"preview": "bun --bun vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -38,11 +38,11 @@
 	"devDependencies": {
 		"@iconify-json/line-md": "^1.2.16",
 		"@iconify-json/simple-icons": "^1.2.108",
-		"@eslym/sveltekit-adapter-bun": "^2.2.4",
 		"@oxlint/plugins": "1.79.0",
 		"@rsvelte/fmt": "^0.7.27",
 		"@rsvelte/lint": "^0.10.20",
 		"@rsvelte/svelte-check": "^0.5.34",
+		"@sveltejs/adapter-bun": "^1.0.4",
 		"@sveltejs/kit": "^3.7.0",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@tailwindcss/typography": "^0.5.20",
@@ -68,7 +68,7 @@
 		"@humanspeak/svelte-markdown": "^1.9.5",
 		"@humanspeak/svelte-virtual-list": "^0.5.16",
 		"@internationalized/date": "^3.12.4",
-		"@lucide/svelte": "^1.97.0",
+		"@lucide/svelte": "1.96.0",
 		"@scure/base": "^2.5.1",
 		"@simplewebauthn/browser": "^13.3.0",
 		"@simplewebauthn/server": "^13.3.3",

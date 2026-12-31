@@ -9,7 +9,7 @@
         "@humanspeak/svelte-markdown": "^1.9.5",
         "@humanspeak/svelte-virtual-list": "^0.5.16",
         "@internationalized/date": "^3.12.4",
-        "@lucide/svelte": "^1.97.0",
+        "@lucide/svelte": "1.96.0",
         "@scure/base": "^2.5.1",
         "@simplewebauthn/browser": "^13.3.0",
         "@simplewebauthn/server": "^13.3.3",
@@ -34,13 +34,13 @@
         "winston": "^3.19.0",
       },
       "devDependencies": {
-        "@eslym/sveltekit-adapter-bun": "^2.2.4",
         "@iconify-json/line-md": "^1.2.16",
         "@iconify-json/simple-icons": "^1.2.108",
         "@oxlint/plugins": "1.79.0",
         "@rsvelte/fmt": "^0.7.27",
         "@rsvelte/lint": "^0.10.20",
         "@rsvelte/svelte-check": "^0.5.34",
+        "@sveltejs/adapter-bun": "^1.0.4",
         "@sveltejs/kit": "^3.7.0",
         "@sveltejs/vite-plugin-svelte": "^7.4.0",
         "@tailwindcss/typography": "^0.5.20",
@@ -130,8 +130,6 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
-    "@eslym/sveltekit-adapter-bun": ["@eslym/sveltekit-adapter-bun@2.2.4", "", { "peerDependencies": { "vite": "^5.0.3 || ^6.0.0 || ^7.0.0-beta.0 || ^8.0.0" } }, "sha512-LRzzMMPOn+JE4xeDmXlXCjItq8IhwjtQaWCihfs22LDgtNoGpPnZMND3263q2WmzjLPgrfz25OZtEj77aa5mGw=="],
-
     "@floating-ui/core": ["@floating-ui/core@1.8.1", "", { "dependencies": { "@floating-ui/utils": "^0.2.13" } }, "sha512-ICELHXRERaMRzWhB8/3NbOyS+2C/bCmb1xblaZnXoI8Uv5L1vRLtw7ZHKKWC3OXstsWfBxQQRYFWnJbE4pR1lA=="],
 
     "@floating-ui/dom": ["@floating-ui/dom@1.8.1", "", { "dependencies": { "@floating-ui/core": "^1.8.1", "@floating-ui/utils": "^0.2.13" } }, "sha512-KNnegGZCJPfvsRRI8EdkX2iV2VLeUgpRg2H7kN4a7YlYLHP1bT3KtN9PDMVdHRbKVSNiZTtyo+fLuVWFJ+RvxQ=="],
@@ -168,7 +166,7 @@
 
     "@levischuck/tiny-cbor": ["@levischuck/tiny-cbor@0.2.13", "", {}, "sha512-cGi6gJbe8/gC11KLNeBSUlq6jyuPTO4xQWka+8xn3m3JROdW062nu/x156z/7N4TnhMMBKSNOOpNw7++prLr5Q=="],
 
-    "@lucide/svelte": ["@lucide/svelte@1.97.0", "", { "peerDependencies": { "svelte": "^5" } }, "sha512-bVm5rHxBo/xPMyhBMqEXBrhN0dxmAFTcc8Wtl+o5IhcI+m702NnWyGGdffjjUZllE/uSoSCK5PXvD0RqswyEdg=="],
+    "@lucide/svelte": ["@lucide/svelte@1.96.0", "", { "peerDependencies": { "svelte": "^5" } }, "sha512-09vECdzXYnTJjpWJ4UXd0o8ASHncTxHi8nF9RyIx/E0s8JK51PQIbr2+Unbu8PpnDDR7PJmDEb9CktdepF/ulA=="],
 
     "@noble/hashes": ["@noble/hashes@2.4.0", "", {}, "sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA=="],
 
@@ -361,6 +359,10 @@
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
     "@sveltejs/acorn-typescript": ["@sveltejs/acorn-typescript@1.0.13", "", { "peerDependencies": { "acorn": "^8.9.0" } }, "sha512-wgKggnhZVL9Bfx1OaKKTrYY9BFRk6C8UAkQNUcIv1+llzYrIqy+RZm5HPKzn0NpEBvTVhTqB4kQyllZywsRBRQ=="],
+
+    "@sveltejs/adapter-bun": ["@sveltejs/adapter-bun@1.0.4", "", { "dependencies": { "@sveltejs/adapter-server": "^0.2.1", "bun-types": "^1.4.0" }, "peerDependencies": { "@sveltejs/kit": "^3.0.0-next.0" } }, "sha512-554WS75O9U3a/w+OimCZeuMT+tDGkJzQJTi7Fuo8SYZHqpUCE4I7d602ujE0xf4uRVEoxsR06xiI54D1CV07Hg=="],
+
+    "@sveltejs/adapter-server": ["@sveltejs/adapter-server@0.2.1", "", { "peerDependencies": { "vite": "^8.0.12" } }, "sha512-tbn46NUQ7Dpnr8HrXHwu1+vg/1U7dNqbfqVVwrM1yNaX+wJ/VaIlXUpHSfnwIAuPN3snAOmx3vd3A+5QkM6EPQ=="],
 
     "@sveltejs/kit": ["@sveltejs/kit@3.7.0", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.31", "@rolldown/pluginutils": "^1.0.1", "@standard-schema/spec": "^1.1.0", "cookie": "^2.0.1", "devalue": "^6.0.4", "esm-env": "^1.2.2", "magic-string": "^1.2.3", "mrmime": "^2.0.1", "sirv": "^3.0.2" }, "peerDependencies": { "@opentelemetry/api": "^1.0.0", "@sveltejs/vite-plugin-svelte": "^7.0.0", "svelte": "^5.57.1", "typescript": "^6.0.0 || ^7.1.0", "vite": "^8.0.12" }, "optionalPeers": ["@opentelemetry/api", "typescript"], "bin": { "svelte-kit": "svelte-kit.js" } }, "sha512-b7RdZz/kVnJNUv1RmX1T1hCaiz9nZ0COPhIHmWS7RFTWhRJ0fV9QnqRU3pv+F65bO6fOhE8IRoBE0/8TazMdAg=="],
 

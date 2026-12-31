@@ -1,4 +1,4 @@
-import adapter from '@eslym/sveltekit-adapter-bun';
+import adapter from '@sveltejs/adapter-bun';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import pkg from './package.json' with { type: 'json' };
 import tailwindcss from '@tailwindcss/vite';
@@ -14,9 +14,8 @@ export default defineConfig({
 			// for more information about preprocessors
 			preprocess: vitePreprocess(),
 			adapter: adapter({
-				bundler: 'bun',
-				bunBuildMinify: true,
-				precompress: true
+				precompress: true,
+				serverOptions: { idleTimeout: 30, maxRequestBodySize: 128 * 1024 * 1024 }
 			}),
 			output: { linkHeaderPreload: true },
 			version: { name: pkg.version }

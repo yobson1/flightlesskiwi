@@ -46,8 +46,9 @@ Run the built Bun server with:
 bun --bun run build/index.js
 ```
 
-Alternatively, build a standalone executable containing the Bun runtime, client assets, and
-database migrations:
+To build a standalone executable, use Bun 1.5's ahead-of-time compiler (`bun compile`) through
+the `build:binary` script. The executable contains the Bun runtime, client assets, and database
+migrations.
 
 ```sh
 bun run build:binary
@@ -58,6 +59,8 @@ Tagged GitHub releases contain this standalone Linux executable and its runtime 
 examples. It applies database migrations automatically before starting and does not require
 Bun or `node_modules`. Run `./flightlesskiwi migrate` to apply migrations without starting the
 server.
+
+Set `HOST` and `PORT` to configure the listener and `ORIGIN` to configure the public URL.
 
 For production deployment it is strongly recommended to use docker as described below
 
