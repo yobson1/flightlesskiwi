@@ -133,7 +133,7 @@
 				{#if game.storeLinks?.length > 0}
 					<div class="mt-4 flex flex-wrap gap-2">
 						{#each game.storeLinks as link (link.storeId)}
-							{@const IconComponent = platformIcons[link.storeId]}
+							{const IconComponent = $derived(platformIcons[link.storeId])}
 							<a
 								title={link.store.name}
 								href={link.url}

@@ -162,7 +162,7 @@
 			<Tooltip.Provider>
 				<ul class="mt-3 flex flex-wrap gap-2" aria-label="Benchmark files">
 					{#each displayedFiles as file (file.key)}
-						{@const displayedName = displayFileName(file.name)}
+						{const displayedName = $derived(displayFileName(file.name))}
 						<li
 							class="relative flex size-24 shrink-0 flex-col items-center justify-center rounded-md border bg-muted/30 p-2 text-center"
 						>

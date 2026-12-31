@@ -156,7 +156,7 @@
 			<Card.Description>{cardDescription}</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<form method="POST" enctype="multipart/form-data" use:enhance={benchmarkSubmit}>
+			<form method="POST" enctype="multipart/form-data" {@attach enhance(benchmarkSubmit)}>
 				<Field.Group>
 					<Field.Field
 						data-invalid={parsedForm?.message && !parsedForm.benchmarkId && selectedGameId === null}
@@ -221,9 +221,7 @@
 
 					<div class="relative flex items-center gap-4">
 						<div
-							class:absolute={!turnstileInteractive}
-							class:top-0={!turnstileInteractive}
-							class:left-0={!turnstileInteractive}
+							class={{ 'absolute top-0 left-0': !turnstileInteractive }}
 							aria-hidden={!turnstileInteractive}
 						>
 							<Turnstile

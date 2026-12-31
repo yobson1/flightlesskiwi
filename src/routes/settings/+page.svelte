@@ -256,7 +256,7 @@
 					<form
 						method="POST"
 						action="/settings?/update_username"
-						use:enhance={settingsSubmit('Username updated')}
+						{@attach enhance(settingsSubmit('Username updated'))}
 					>
 						<Field.Group>
 							<Field.Field>
@@ -297,7 +297,7 @@
 					<form
 						method="POST"
 						action="/settings?/update_email"
-						use:enhance={settingsSubmit('Verification email sent')}
+						{@attach enhance(settingsSubmit('Verification email sent'))}
 					>
 						<Field.Group>
 							<Field.Field>
@@ -344,7 +344,7 @@
 				<form
 					method="POST"
 					action="/settings?/update_password"
-					use:enhance={settingsSubmit('Password updated')}
+					{@attach enhance(settingsSubmit('Password updated'))}
 				>
 					<Field.Group class="grid gap-4 md:grid-cols-2">
 						<Field.Field>
@@ -396,8 +396,10 @@
 			<Card.Content class="p-0">
 				{#if connectionProviders.length > 0}
 					{#each connectionProviders as provider, index (provider)}
-						{@const connected = data.user.oauthProviders.includes(provider)}
-						{@const authorizationSettingsURL = getOAuthProviderAuthorizationSettingsURL(provider)}
+						{const connected = $derived(data.user.oauthProviders.includes(provider))}
+						{const authorizationSettingsURL = $derived(
+							getOAuthProviderAuthorizationSettingsURL(provider)
+						)}
 						<div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
 							<div class="flex min-w-0 items-start gap-3">
 								<div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
@@ -429,13 +431,15 @@
 									class="hidden"
 									method="POST"
 									action="/settings?/disconnect_oauth"
-									use:enhance={settingsSubmit(
-										'Connection removed',
-										() => finishOAuthDisconnect(authorizationSettingsURL),
-										{
-											close: () => (removeOAuthProvider = null),
-											reopen: () => (removeOAuthProvider = provider)
-										}
+									{@attach enhance(
+										settingsSubmit(
+											'Connection removed',
+											() => finishOAuthDisconnect(authorizationSettingsURL),
+											{
+												close: () => (removeOAuthProvider = null),
+												reopen: () => (removeOAuthProvider = provider)
+											}
+										)
 									)}
 								>
 									<input type="hidden" name="provider" value={provider} />
@@ -548,15 +552,17 @@
 							class="hidden"
 							method="POST"
 							action="/settings?/disconnect_totp"
-							use:enhance={settingsSubmit(
-								'Authenticator removed',
-								() => {
-									removeAuthenticatorOpen = false;
-								},
-								{
-									close: () => (removeAuthenticatorOpen = false),
-									reopen: () => (removeAuthenticatorOpen = true)
-								}
+							{@attach enhance(
+								settingsSubmit(
+									'Authenticator removed',
+									() => {
+										removeAuthenticatorOpen = false;
+									},
+									{
+										close: () => (removeAuthenticatorOpen = false),
+										reopen: () => (removeAuthenticatorOpen = true)
+									}
+								)
 							)}
 						></form>
 						<AlertDialog.Root
@@ -656,15 +662,17 @@
 										class="hidden"
 										method="POST"
 										action="/settings?/delete_passkey"
-										use:enhance={settingsSubmit(
-											'Passkey removed',
-											() => {
-												removePasskeyId = null;
-											},
-											{
-												close: () => (removePasskeyId = null),
-												reopen: () => (removePasskeyId = credential.id)
-											}
+										{@attach enhance(
+											settingsSubmit(
+												'Passkey removed',
+												() => {
+													removePasskeyId = null;
+												},
+												{
+													close: () => (removePasskeyId = null),
+													reopen: () => (removePasskeyId = credential.id)
+												}
+											)
 										)}
 									>
 										<input type="hidden" name="credential_id" value={credential.id} />
@@ -743,15 +751,17 @@
 							class="hidden"
 							method="POST"
 							action="/settings?/regenerate_recovery_code"
-							use:enhance={settingsSubmit(
-								'Recovery code generated',
-								() => {
-									replaceRecoveryCodeOpen = false;
-								},
-								{
-									close: () => (replaceRecoveryCodeOpen = false),
-									reopen: () => (replaceRecoveryCodeOpen = true)
-								}
+							{@attach enhance(
+								settingsSubmit(
+									'Recovery code generated',
+									() => {
+										replaceRecoveryCodeOpen = false;
+									},
+									{
+										close: () => (replaceRecoveryCodeOpen = false),
+										reopen: () => (replaceRecoveryCodeOpen = true)
+									}
+								)
 							)}
 						></form>
 						<AlertDialog.Root
@@ -861,10 +871,12 @@
 		<form
 			method="POST"
 			action="/settings?/delete_account"
-			use:enhance={settingsSubmit('Account deleted', undefined, {
-				close: () => (deleteAccountOpen = false),
-				reopen: requestAccountDeletion
-			})}
+			{@attach enhance(
+				settingsSubmit('Account deleted', undefined, {
+					close: () => (deleteAccountOpen = false),
+					reopen: requestAccountDeletion
+				})
+			)}
 		>
 			<div class="grid gap-4">
 				<AlertDialog.Header>

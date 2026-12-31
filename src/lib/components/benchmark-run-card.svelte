@@ -34,7 +34,7 @@
 	</div>
 
 	{#if run.benchmarkRun}
-		{@const systemInfo = run.benchmarkRun.systemInfo}
+		{const systemInfo = $derived(run.benchmarkRun.systemInfo)}
 		<dl class="mt-3 space-y-1.5 text-sm">
 			<div class="flex min-w-0 items-center gap-2">
 				<CpuIcon class="size-4 shrink-0 text-muted-foreground" />

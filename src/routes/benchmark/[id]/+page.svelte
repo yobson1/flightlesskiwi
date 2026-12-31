@@ -138,7 +138,7 @@
 									{/snippet}
 								</AlertDialog.Trigger>
 								<AlertDialog.Content>
-									<form method="POST" action="?/delete" use:enhance={deleteSubmit}>
+									<form method="POST" action="?/delete" {@attach enhance(deleteSubmit)}>
 										<div class="grid gap-4">
 											<AlertDialog.Header>
 												<AlertDialog.Title>Delete this benchmark?</AlertDialog.Title>

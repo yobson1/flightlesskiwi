@@ -107,9 +107,10 @@
 {#if siteKey}
 	<div
 		bind:this={container}
-		class="cf-turnstile flex"
-		class:justify-center={align === 'center'}
-		class:justify-start={align === 'start'}
+		class={[
+			'cf-turnstile flex',
+			{ 'justify-center': align === 'center', 'justify-start': align === 'start' }
+		]}
 		data-sitekey={siteKey}
 		data-action="turnstile-spin-v2"
 		data-appearance={appearance}

@@ -225,8 +225,10 @@
 								type="button"
 								role="option"
 								aria-selected={index === selectedIndex}
-								class="w-full p-3 text-left transition-colors active:bg-accent"
-								class:bg-accent={index === selectedIndex}
+								class={[
+									'w-full p-3 text-left transition-colors active:bg-accent',
+									index === selectedIndex && 'bg-accent'
+								]}
 								onclick={() => selectResult(searchResult)}
 								onmouseenter={() => (selectedIndex = index)}
 							>

@@ -33,10 +33,7 @@
 			<form class="relative flex flex-col gap-6 p-6 md:p-8" onsubmit={formSubmit}>
 				{@render children?.()}
 				<div
-					class="flex justify-center"
-					class:absolute={!turnstileInteractive}
-					class:inset-x-0={!turnstileInteractive}
-					class:bottom-0={!turnstileInteractive}
+					class={['flex justify-center', !turnstileInteractive && 'absolute inset-x-0 bottom-0']}
 					aria-hidden={!turnstileInteractive}
 				>
 					{@render challenge()}
@@ -50,10 +47,10 @@
 		{@render children?.()}
 		{#if turnstile.siteKey}
 			<div
-				class="flex justify-center px-(--card-spacing)"
-				class:absolute={!turnstileInteractive}
-				class:inset-x-0={!turnstileInteractive}
-				class:bottom-0={!turnstileInteractive}
+				class={[
+					'flex justify-center px-(--card-spacing)',
+					!turnstileInteractive && 'absolute inset-x-0 bottom-0'
+				]}
 				aria-hidden={!turnstileInteractive}
 			>
 				{@render challenge()}

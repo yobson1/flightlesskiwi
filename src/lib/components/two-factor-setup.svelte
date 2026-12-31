@@ -67,9 +67,8 @@
 				<span class="flex flex-col items-start">
 					<span>Add a passkey</span>
 					<span
-						class="text-xs font-normal"
-						class:text-muted-foreground={!registeredTOTP}
-						class:opacity-75={registeredTOTP}>Single-click, passwordless sign-in</span
+						class={['text-xs font-normal', registeredTOTP ? 'opacity-75' : 'text-muted-foreground']}
+						>Single-click, passwordless sign-in</span
 					>
 				</span>
 			</Button>

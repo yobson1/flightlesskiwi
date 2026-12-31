@@ -127,7 +127,7 @@
 	>
 		{#snippet renderItem(item)}
 			{#if typeof item === 'number'}
-				{@const benchmark = pagination?.benchmarks.get(item)}
+				{const benchmark = $derived(pagination?.benchmarks.get(item))}
 				{#if benchmark}
 					<div class="px-4">
 						<div class="mx-auto w-full max-w-7xl">
