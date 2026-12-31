@@ -306,7 +306,8 @@ export const searchIndexQueue = sqliteTable(
 );
 
 export const syncState = sqliteTable('sync_state', {
-	lastSync: integer('last_sync', { mode: 'timestamp' }).notNull()
+	lastSync: integer('last_sync', { mode: 'timestamp' }).notNull(),
+	importedGames: integer('imported_games')
 });
 
 // Relations for game data tables

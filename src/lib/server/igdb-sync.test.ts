@@ -92,11 +92,13 @@ test('shows the estimate and imports every page when the count and window change
 			.map(({ id }) => id)
 	).toEqual(expectedIds);
 	expect(getIgdbImportStatus()).toMatchObject({
-		lastSuccessfulImportAt: windowEnd.toISOString()
+		lastSuccessfulImportAt: windowEnd.toISOString(),
+		lastSuccessfulImportGames: 501
 	});
 });
 
-test('keeps the previous checkpoint if a later page fails', async () => {
+test('keeps the previous checkpoint and count if a later page fails', async () => {
+	testDb.update(syncState).set({ importedGames: 42 }).run();
 	requestIgdb
 		.mockReturnValueOnce({ count: 2 })
 		.mockReturnValueOnce([{ id: 8, name: 'First game' }])
@@ -109,11 +111,13 @@ test('keeps the previous checkpoint if a later page fails', async () => {
 	expect(testDb.select({ id: game.id }).from(game).all()).toEqual([{ id: 8 }]);
 	expect(getIgdbImportStatus()).toMatchObject({
 		lastSuccessfulImportAt: previousSync.toISOString(),
+		lastSuccessfulImportGames: 42,
 		lastFailure: { failedAt: now.toISOString() }
 	});
 });
 
 test('completes an import when the estimate is unavailable', async () => {
+	expect(getIgdbImportStatus().lastSuccessfulImportGames).toBeNull();
 	requestIgdb
 		.mockImplementationOnce(() => {
 			throw Object.assign(new Error('IGDB count unavailable'), { response: { status: 503 } });
@@ -125,6 +129,18 @@ test('completes an import when the estimate is unavailable', async () => {
 
 	expect(getIgdbImportStatus()).toMatchObject({
 		lastSuccessfulImportAt: windowEnd.toISOString(),
+		lastSuccessfulImportGames: 1,
 		lastFailure: null
+	});
+});
+
+test('records zero games for a completed empty window', async () => {
+	requestIgdb.mockReturnValueOnce({ count: 0 }).mockReturnValueOnce([]);
+
+	await startIgdbSync();
+
+	expect(getIgdbImportStatus()).toMatchObject({
+		lastSuccessfulImportAt: windowEnd.toISOString(),
+		lastSuccessfulImportGames: 0
 	});
 });

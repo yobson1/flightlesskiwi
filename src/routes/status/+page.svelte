@@ -15,6 +15,7 @@
 	let refreshing = false;
 
 	const activeImport = $derived(data.importStatus.activeImport);
+	const lastImportGames = $derived(data.importStatus.lastSuccessfulImportGames);
 	const scheduleDescription = $derived(
 		formatSchedule(data.importStatus.schedule, data.importStatus.timeZone)
 	);
@@ -105,10 +106,19 @@
 					{formatTimestamp(data.importStatus.lastSuccessfulImportAt)}
 				</Card.Title>
 			</Card.Header>
-			<Card.Content class="flex items-center gap-2 text-muted-foreground">
-				<DatabaseIcon class="size-4" />
-				<span>Latest completed IGDB sync window</span>
-			</Card.Content>
+			{#if data.importStatus.lastSuccessfulImportAt}
+				<Card.Content class="flex items-center gap-2 text-muted-foreground">
+					<DatabaseIcon class="size-4" />
+					{#if lastImportGames === null}
+						<span>Game count unavailable for this import</span>
+					{:else}
+						<span>
+							{lastImportGames.toLocaleString('en-GB')}
+							{lastImportGames === 1 ? 'game' : 'games'} imported or updated
+						</span>
+					{/if}
+				</Card.Content>
+			{/if}
 		</Card.Root>
 	</section>
 

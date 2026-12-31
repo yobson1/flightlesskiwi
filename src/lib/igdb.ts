@@ -20,6 +20,7 @@ export interface IgdbImportStatus {
 	timeZone: string;
 	nextImportAt: string | null;
 	lastSuccessfulImportAt: string | null;
+	lastSuccessfulImportGames: number | null;
 	activeImport: IgdbImportProgress | null;
 	lastFailure: IgdbImportFailure | null;
 }

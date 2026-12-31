@@ -646,24 +646,23 @@ async function igdbSync(
 		}
 	}
 
-	setLastSyncTime(syncUpperBound);
+	saveCompletedImport(syncUpperBound, progress.importedGames);
 	info(
 		`IGDB sync complete: ${progress.importedGames} games in ${((Date.now() - startedAt) / 1000).toFixed(1)}s`
 	);
 }
 
-function setLastSyncTime(timestamp: number) {
+function saveCompletedImport(timestamp: number, importedGames: number) {
 	db.transaction((tx) => {
 		tx.delete(syncState).run();
 		tx.insert(syncState)
-			.values({ lastSync: new Date(timestamp * 1000) })
+			.values({ lastSync: new Date(timestamp * 1000), importedGames })
 			.run();
 	});
 }
 
-function getLastSyncTime() {
-	const state = db.select().from(syncState).get();
-	return state ? Math.floor(state.lastSync.getTime() / 1000) : 0;
+function getLastSync() {
+	return db.select().from(syncState).get();
 }
 
 function getImportSchedulerState() {
@@ -681,14 +680,14 @@ function getNextImportAt() {
 
 export function getIgdbImportStatus(): IgdbImportStatus {
 	const state = getImportSchedulerState();
-	const lastSyncTimestamp = getLastSyncTime();
+	const lastSync = getLastSync();
 
 	return {
 		schedule: IGDB_IMPORT_CRON!,
 		timeZone: importTimeZone,
 		nextImportAt: state.nextImportAt ?? (state.activeImport === null ? getNextImportAt() : null),
-		lastSuccessfulImportAt:
-			lastSyncTimestamp === 0 ? null : new Date(lastSyncTimestamp * 1000).toISOString(),
+		lastSuccessfulImportAt: lastSync?.lastSync.toISOString() ?? null,
+		lastSuccessfulImportGames: lastSync?.importedGames ?? null,
 		activeImport: state.activeImport ? { ...state.activeImport } : null,
 		lastFailure: state.lastFailure ? { ...state.lastFailure } : null
 	};
@@ -722,7 +721,8 @@ export function startIgdbSync() {
 	const sync = Promise.resolve()
 		.then(async () => {
 			const gameSearchReady = await syncGameSearch();
-			await igdbSync(getLastSyncTime(), gameSearchReady, progress);
+			const lastSyncTimestamp = Math.floor((getLastSync()?.lastSync.getTime() ?? 0) / 1000);
+			await igdbSync(lastSyncTimestamp, gameSearchReady, progress);
 			state.lastFailure = null;
 		})
 		.catch((cause) => {
