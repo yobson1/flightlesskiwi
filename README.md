@@ -9,7 +9,7 @@
 
 ## Developing
 
-This project uses [Bun 1.4](https://bun.sh/):
+This project uses [Bun 1.5](https://bun.sh/):
 
 ```sh
 bun install
